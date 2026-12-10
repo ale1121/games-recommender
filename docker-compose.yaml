@@ -1,0 +1,53 @@
+services:
+  gorse-postgres:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: gorse
+      POSTGRES_USER: $GORSE_PG_USER
+      POSTGRES_PASSWORD: $GORSE_PG_PASS
+    volumes:
+      - gorse_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $GORSE_PG_USER -d gorse"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  gorse-redis:
+    image: redis:8
+    restart: unless-stopped
+    volumes:
+      - gorse_redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  gorse:
+    image: zhenghaoz/gorse-in-one@sha256:b249a44b6affabde48a88c0438ebfd810edbb91f872f8dc080286f460a4f0ee7
+    restart: unless-stopped
+    ports:
+      - 8088:8088
+    environment:
+      GORSE_CACHE_STORE: redis://gorse-redis:6379 
+      GORSE_DATA_STORE: postgres://$GORSE_PG_USER:$GORSE_PG_PASS@gorse-postgres:5432/gorse?sslmode=disable
+      GORSE_BLOB_URI: /var/lib/gorse/master/blob
+    command: >
+      -c /etc/gorse/config.toml 
+      --cache-path /var/lib/gorse/master
+    volumes:
+      - ./gorse/config.toml:/etc/gorse/config.toml:ro
+      - gorse_data:/var/lib/gorse/master
+    depends_on:
+      gorse-postgres:
+        condition: service_healthy
+      gorse-redis:
+        condition: service_healthy
+
+
+volumes:
+  gorse_pg_data:
+  gorse_redis_data:
+  gorse_data:
