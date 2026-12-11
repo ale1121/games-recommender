@@ -119,10 +119,11 @@ read_replacement_decay = 0.6
 #   fm: factorization machines.
 #   reranker: reranker API (uses reranker_api).
 #   decision: Decision API noul-based ranking (uses decision_api).
-type = "none"
+type = "fm"
 # The recommenders used to fetch candidate items before ranking. The default values is all recommenders.
 recommenders = [
-  "item-to-item/tag-similarity"
+  "item-to-item/tag-similarity",
+  "item-to-item/user-similarity"
 ]
 # The time period to refresh recommendation for inactive users. The default values is 120h.
 cache_expire = "120h"
