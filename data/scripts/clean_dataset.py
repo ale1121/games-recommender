@@ -104,10 +104,7 @@ def save_results(db):
     # save cleaned dataset
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     save_parquet(db, 'games_merged', str(OUTPUT_DIR / 'games.parquet'))
-    save_parquet(
-        db, 'reviews', str(OUTPUT_DIR / 'reviews.parquet'),
-        columns=['app_id', 'user_id', 'review_id', 'is_recommended']
-    )
+    save_parquet(db, 'reviews', str(OUTPUT_DIR / 'reviews.parquet'))
     save_parquet(db, 'users', str(OUTPUT_DIR / 'users.parquet'))
 
 
