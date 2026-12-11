@@ -43,11 +43,16 @@ def merge_games(db):
     print(f'games_merged: {table_count(db, 'games_merged')}')
 
 
-def remove_empty_metadata(db):
+def remove_empty_fields(db):
     # remove games with empty description or tags
     db.sql("""
         delete from games_merged
-        where description = '' or len(tags) = 0
+        where
+            description = ''
+            or len(tags) = 0
+            or title = ''
+            or date_release is null
+            or len(platforms) = 0
     """)
 
     print('\nRemoved games with empty metadata')
@@ -116,7 +121,7 @@ def main():
 
         load_dataset(db)
         merge_games(db)
-        remove_empty_metadata(db)
+        remove_empty_fields(db)
         deduplicate_reviews(db)
 
         db.execute("COMMIT")

@@ -229,10 +229,17 @@ def save_results(db):
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     save_parquet(
         db, 'games_sample', str(OUTPUT_DIR / 'games.parquet'),
-        columns=['app_id', 'title', 'date_release', 'platforms', 'description', 'tags', 'categories']
+        columns=['app_id', 'title', 'date_release', 'platforms', 'description', 'tags', 'genres'],
+        order_by='date_release, app_id'
     )
-    save_parquet(db, 'reviews_sample', str(OUTPUT_DIR / 'reviews.parquet'))
-    save_parquet(db, 'users_sample', str(OUTPUT_DIR / 'users.parquest'), columns=['user_id'])
+    save_parquet(
+        db, 'reviews_sample', str(OUTPUT_DIR / 'reviews.parquet'),
+        order_by="date, review_id"
+    )
+    save_parquet(
+        db, 'users_sample', str(OUTPUT_DIR / 'users.parquet'),
+        columns=['user_id'], order_by="user_id"
+    )
 
 
 def main():

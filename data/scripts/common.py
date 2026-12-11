@@ -30,11 +30,14 @@ def load_parquet(db, table, path):
     print(f"Loaded {path} to {table}: {table_count(db, table)}")
 
 
-def save_parquet(db, table, path, columns=[]):
+def save_parquet(db, table, path, columns=[], order_by=""):
     select_columns = ', '.join(columns) if columns else '*'
+    order_clause = f"order by {order_by}" if order_by else ""
+
     db.execute(f"""
         copy (
             select {select_columns} from {table}
+            {order_clause}
         )
         to ?
         (format parquet, compression zstd)

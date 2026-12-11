@@ -48,14 +48,14 @@ def clean_tags(tags, tags_remove, tags_replace):
     return sorted(result)
 
 
-def add_categories(games):
-    # load categories
-    with open(TAG_RULES_DIR / "tags.categories") as file:
-        categories = {line.strip() for line in file}
+def add_genres(games):
+    # load genres
+    with open(TAG_RULES_DIR / "tags.genres") as file:
+        genres = {line.strip() for line in file}
 
-    # Assign categories based on normalized tags
-    games["categories"] = games["tags"].apply(
-        lambda tags: sorted(set(tags) & categories)
+    # Assign genres based on normalized tags
+    games["genres"] = games["tags"].apply(
+        lambda tags: sorted(set(tags) & genres)
     )
 
 
@@ -76,9 +76,9 @@ def main():
     games = games[games["tags"].str.len() > 0]
     print(f"Removed games with empty tags\ngames: {games.shape[0]}\n")
 
-    # add game categories
-    add_categories(games)
-    print("Added game categories\n")
+    # add game genres
+    add_genres(games)
+    print("Added game genres\n")
 
     # save result
     games.to_parquet(OUTPUT_DIR / "games_clean_tags.parquet", index=False)
