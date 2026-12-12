@@ -50,6 +50,7 @@ def update_user(user_id: int, data: UserUpdate, db: Session = Depends(get_db)):
     return user
 
 
+# delete user
 @router.delete("/{user_id}", status_code=204)
 def delete_user(user_id: int, db: Session = Depends(get_db)):
     user = user_service.get_user(db, user_id)

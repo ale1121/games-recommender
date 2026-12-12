@@ -1,7 +1,6 @@
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.config import Genre, Platform
-from app.config import settings
 
 
 class UserResponse(BaseModel):

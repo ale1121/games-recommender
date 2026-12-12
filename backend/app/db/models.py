@@ -1,7 +1,8 @@
 import datetime as dt
 from enum import Enum
 from sqlalchemy import (
-    String, Integer, Text, Date, DateTime, ForeignKey, Enum as SQLEnum, func
+    String, Integer, Text, Date, DateTime, ForeignKey, Enum as SQLEnum, func,
+    BigInteger, Identity
 )
 from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -24,8 +25,10 @@ class User(Base):
 class Game(Base):
     __tablename__ = "games"
 
-    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=False)
-    title: Mapped[str] = mapped_column(String, nullable=False)
+    id: Mapped[int] = mapped_column(
+        BigInteger, Identity(start=5_000_000), primary_key=True
+    )
+    title: Mapped[str] = mapped_column(String(100), nullable=False)
     description: Mapped[str | None] = mapped_column(Text, nullable=True)
     platforms: Mapped[list[str]] = mapped_column(ARRAY(String), default=list)
     tags: Mapped[list[str]] = mapped_column(ARRAY(String), default=list)
