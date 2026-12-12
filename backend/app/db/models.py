@@ -71,3 +71,13 @@ class Feedback(Base):
 
     user: Mapped["User"] = relationship(back_populates="feedback")
     game: Mapped["Game"] = relationship(back_populates="feedback")
+
+
+class UserGenreScore(Base):
+    __tablename__ = "user_genre_scores"
+
+    user_id: Mapped[int] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
+    genre: Mapped[str] = mapped_column(String, nullable=False, primary_key=True)
+    score: Mapped[int] = mapped_column(Integer, nullable=False, server_default="0")

@@ -4,7 +4,10 @@ from sqlalchemy.exc import IntegrityError
 
 from app.db.db import get_db
 from app.db.models import Game as DBGame
-from app.service import games as games_service
+from app.service import (
+    games as games_service,
+    genres as genres_service
+)
 
 from app.dto.game_dto import GameCreate, GameResponse
 
@@ -20,9 +23,11 @@ def get_game(game_id: int, db: Session = Depends(get_db)):
 # create new game
 @router.post("/", response_model=GameResponse, status_code=201)
 def add_game(data: GameCreate, db: Session = Depends(get_db)):
+    data.tags = [t.strip().capitalize() for t in data.tags]
     game = DBGame(**data.model_dump())
-    db.add(game)
+    game.genres = genres_service.genres_from_tags(game.tags)
 
+    db.add(game)
     db.commit()
     db.refresh(game)
 

@@ -17,6 +17,10 @@ class Settings(BaseSettings):
     db_host: str = Field(validation_alias="APP_DB_HOST")
     db_port: int = Field(validation_alias="APP_DB_PORT")
 
+    top_genres_count: int = 3
+    onboarding_genre_score : int = 5
+    interaction_threshold: int = 5
+
 settings = Settings()
 
 
@@ -43,6 +47,3 @@ Genre = Literal[
     "Sports",
     "Racing"
 ]
-
-PLATFORMS = list(get_args(Platform))
-GENRES = list(get_args(Genre))

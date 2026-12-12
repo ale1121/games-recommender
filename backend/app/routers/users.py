@@ -4,8 +4,10 @@ from sqlalchemy.exc import IntegrityError
 
 from app.db.db import get_db
 from app.db.models import User as DBUser
-from app.service import users as user_service
-
+from app.service import (
+    users as users_service,
+    genres as genres_service
+)
 from app.dto.user_dto import UserCreate, UserUpdate, UserResponse
 
 router = APIRouter(prefix="/users")
@@ -14,7 +16,7 @@ router = APIRouter(prefix="/users")
 # get user by id
 @router.get("/{user_id}", response_model=UserResponse)
 def get_user(user_id: int, db: Session = Depends(get_db)):
-    return user_service.get_user(db, user_id)
+    return users_service.get_user(db, user_id)
 
 
 # create new user
@@ -32,6 +34,8 @@ def add_user(data: UserCreate, db: Session = Depends(get_db)):
         db.rollback()
         raise HTTPException(490, "Username already exists")
 
+    genres_service.add_user_genres(db, user.id, data.top_genres)
+
     db.refresh(user)
 
     return user
@@ -40,7 +44,7 @@ def add_user(data: UserCreate, db: Session = Depends(get_db)):
 # update user platforms
 @router.patch("/{user_id}", response_model=UserResponse)
 def update_user(user_id: int, data: UserUpdate, db: Session = Depends(get_db)):
-    user = user_service.get_user(db, user_id)
+    user = users_service.get_user(db, user_id)
 
     user.platforms = data.platforms
 
@@ -53,7 +57,7 @@ def update_user(user_id: int, data: UserUpdate, db: Session = Depends(get_db)):
 # delete user
 @router.delete("/{user_id}", status_code=204)
 def delete_user(user_id: int, db: Session = Depends(get_db)):
-    user = user_service.get_user(db, user_id)
+    user = users_service.get_user(db, user_id)
 
     db.delete(user)
     db.commit()
