@@ -23,3 +23,7 @@ class Base(DeclarativeBase):
 def get_session():
     with session() as s:
         yield s
+
+def init_db():
+    from app.db import models
+    Base.metadata.create_all(bind=engine)
