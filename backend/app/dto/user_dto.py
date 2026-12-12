@@ -1,0 +1,22 @@
+from pydantic import BaseModel, ConfigDict, Field
+
+from app.config import Genre, Platform
+from app.config import settings
+
+
+class UserResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    username: str
+    platforms: list[Platform]
+
+
+class UserCreate(BaseModel):
+    username: str = Field(min_length=1, max_length=50)
+    top_genres: list[Genre]
+    platforms: list[Platform]
+
+
+class UserUpdate(BaseModel):
+    platforms: list[Platform]

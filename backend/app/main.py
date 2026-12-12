@@ -3,7 +3,7 @@ from contextlib import asynccontextmanager
 
 from app.recommender_engine.client import GorseClient
 from app.db.db import init_db, engine as db_engine
-from app.routers import recommender
+from app.routers import recommender, users
 
 
 @asynccontextmanager
@@ -23,3 +23,4 @@ async def health():
     return {"status": "ok"}
 
 app.include_router(recommender.router)
+app.include_router(users.router)
