@@ -1,6 +1,7 @@
 from pathlib import Path
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from pydantic import Field
+from typing import Literal, get_args
 
 ROOT_DIR = Path(__file__).resolve().parents[2]
 
@@ -17,3 +18,31 @@ class Settings(BaseSettings):
     db_port: int = Field(validation_alias="APP_DB_PORT")
 
 settings = Settings()
+
+
+Platform = Literal["windows", "mac", "linux", "steam_deck"]
+
+Genre = Literal[
+    "Action",
+    "Adventure",
+    "Casual",
+    "Strategy",
+    "RPG",
+    "Puzzle",
+    "Story Rich",
+    "Shooter",
+    "Horror",
+    "Exploration",
+    "Fantasy",
+    "Arcade",
+    "Combat",
+    "Survival",
+    "Sci-fi",
+    "Simulation",
+    "Indie",
+    "Sports",
+    "Racing"
+]
+
+PLATFORMS = list(get_args(Platform))
+GENRES = list(get_args(Genre))
