@@ -1,7 +1,7 @@
 import httpx
 
 from app.config import settings
-from app.recommender_engine.models import GorseScoredItem
+from app.recommender_engine.models import GorseScoredItem, GorseItem
 
 
 POPULAR_ENDPOINT = "/api/non-personalized/popular"
@@ -43,8 +43,8 @@ class GorseClient:
         limit: int = 20,
         offset: int = 0,
     ) -> list[str]:
-        params = self._build_params(genres, platforms, limit, offset, user_id)        
-        response = await self.client.get(RECOMMENDATION_ENDPOINT, params=params)
+        params = self._build_params(genres, platforms, limit, offset)        
+        response = await self.client.get(f"{RECOMMENDATION_ENDPOINT}/{user_id}", params=params)
         response.raise_for_status()
 
         return response.json()
