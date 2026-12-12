@@ -5,7 +5,7 @@ from datetime import datetime
 class GorseItem(BaseModel):
     model_config = ConfigDict(populate_by_name=True)
 
-    item_id: str = Field(alias="IemId")
+    item_id: str = Field(alias="ItemId")
     is_hidden: bool = Field(default=False, alias="IsHidden")
     categories: list[str] = Field(default_factory=list, alias="Categories")
     timestamp: datetime = Field(alias="Timestamp")

@@ -26,7 +26,7 @@ async def get_recommendations(
     n: int = 20
 ) -> list[str]:
     return await request.app.state.gorse.get_recommendations(
-        user_id-user_id,
+        user_id=user_id,
         platforms=platforms,
         genres=genres,
         limit=n
