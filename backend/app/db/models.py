@@ -7,7 +7,7 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import ARRAY, UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from db import Base
+from app.db.db import Base
 
 
 class User(Base):
@@ -31,9 +31,12 @@ class Game(Base):
     description: Mapped[str | None] = mapped_column(Text, nullable=True)
     platforms: Mapped[list[str]] = mapped_column(ARRAY(String), default=list)
     tags: Mapped[list[str]] = mapped_column(ARRAY(String), default=list)
-    categories: Mapped[list[str]] = mapped_column(ARRAY(String), default=list)
+    genres: Mapped[list[str]] = mapped_column(ARRAY(String), default=list)
     release_date: Mapped[dt.date] = mapped_column(
         Date, nullable=False, server_default=func.current_date()
+    )
+    review_count: Mapped[int] = mapped_column(
+        Integer, nullable=False, server_default="0", index=True
     )
 
     feedback: Mapped[list["Feedback"]] = relationship(

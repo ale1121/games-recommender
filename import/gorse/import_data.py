@@ -6,7 +6,7 @@ from tqdm import tqdm
 from parsers import parse_game, parse_user, parse_review
 
 
-ROOT_DIR = Path(__file__).resolve().parents[1]
+ROOT_DIR = Path(__file__).resolve().parents[2]
 DATA_DIR = ROOT_DIR / "data" / "processed"
 
 GORSE_URL = "http://localhost:8088"
