@@ -20,10 +20,11 @@ services:
     volumes:
       - gorse_redis_data:/data
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 5s
+      test: ["CMD-SHELL", "redis-cli ping | grep -q '^PONG$'"]
+      interval: 10s
       timeout: 5s
-      retries: 10
+      retries: 50
+      start_period: 30s
 
   gorse:
     image: zhenghaoz/gorse-in-one@sha256:b249a44b6affabde48a88c0438ebfd810edbb91f872f8dc080286f460a4f0ee7
