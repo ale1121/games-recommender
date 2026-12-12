@@ -20,7 +20,7 @@ session = sessionmaker(bind=engine)
 class Base(DeclarativeBase):
     pass
 
-def get_session():
+def get_db():
     with session() as s:
         yield s
 

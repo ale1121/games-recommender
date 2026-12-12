@@ -1,10 +1,9 @@
-import uuid
 import datetime as dt
 from enum import Enum
 from sqlalchemy import (
     String, Integer, Text, Date, DateTime, ForeignKey, Enum as SQLEnum, func
 )
-from sqlalchemy.dialects.postgresql import ARRAY, UUID
+from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.db import Base
@@ -13,9 +12,8 @@ from app.db.db import Base
 class User(Base):
     __tablename__ = "users"
 
-    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     username: Mapped[str] = mapped_column(String(50), unique=True, nullable=False)
-    top_genres: Mapped[list[str]] = mapped_column(ARRAY(String), default=list)
     platforms: Mapped[list[str]] = mapped_column(ARRAY(String), default=list)
 
     feedback: Mapped[list["Feedback"]] = relationship(
@@ -52,7 +50,7 @@ class FeedbackType(str, Enum):
 class Feedback(Base):
     __tablename__ = "feedback"
 
-    user_id: Mapped[uuid.UUID] = mapped_column(
+    user_id: Mapped[int] = mapped_column(
         ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
     )
 
