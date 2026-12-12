@@ -53,11 +53,11 @@ services:
       - "8000:8000"
     environment:
       GORSE_URL: http://gorse:8088
-      DB_USER: $APP_PG_USER
-      DB_PASS: $APP_PG_PASS
-      DB_NAME: app_db
-      DB_HOST: app-db
-      DB_PORT: 5432
+      APP_DB_USER: $APP_DB_USER
+      APP_DB_PASS: $APP_DB_PASS
+      APP_DB_NAME: $APP_DB_NAME
+      APP_DB_HOST: app-db
+      APP_DB_PORT: 5432
     volumes:
       - ./backend/app:/app/app
     command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
@@ -68,14 +68,16 @@ services:
   app-db:
     image: postgres:16
     restart: unless-stopped
+    ports:
+      - "5432:5432"
     environment:
-      POSTGRES_USER: $APP_PG_USER
-      POSTGRES_PASSWORD: $APP_PG_PASS
-      POSTGRES_DB: app_db
+      POSTGRES_USER: $APP_DB_USER
+      POSTGRES_PASSWORD: $APP_DB_PASS
+      POSTGRES_DB: $APP_DB_NAME
     volumes:
       - app_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $APP_PG_USER -d app_db"]
+      test: ["CMD-SHELL", "pg_isready -U $APP_DB_USER -d $APP_DB_NAME"]
       interval: 5s
       timeout: 5s
       retries: 10
