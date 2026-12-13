@@ -38,3 +38,14 @@ def add_feedback(
 
     # feedback updated
     return feedback
+
+
+# remove feedback
+@router.delete("/{user_id}", status_code=204)
+def remove_feedback(game_id: int, user_id: int, db: Session = Depends(get_db)):
+    feedback = feedback_service.get_user_game_feedback(db, user_id, game_id)
+
+    db.delete(feedback)
+    db.commit()
+
+    return Response(status_code=204)
