@@ -1,6 +1,5 @@
-from fastapi import APIRouter, Depends, HTTPException, Response
+from fastapi import APIRouter, Depends, Response
 from sqlalchemy.orm import Session
-from sqlalchemy.exc import IntegrityError
 
 from app.db.db import get_db
 from app.db.models import Game as DBGame

@@ -1,9 +1,8 @@
 from sqlalchemy.orm import Session
-from fastapi import HTTPException
 from typing import get_args
 
 from app.config import Genre, settings
-from app.db.models import User, UserGenreScore
+from app.db.models import UserGenreScore
 
 
 GENRES = frozenset(get_args(Genre))
