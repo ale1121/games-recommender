@@ -44,7 +44,7 @@ def merge_games(db):
 
 
 def remove_empty_fields(db):
-    # remove games with empty description or tags
+    # remove games with empty fields
     db.sql("""
         delete from games_merged
         where
