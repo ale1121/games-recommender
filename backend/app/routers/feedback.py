@@ -43,6 +43,7 @@ def add_feedback(
     else:
         # feedback created
         response.status_code = status.HTTP_201_CREATED
+        feedback.game.review_count += 1
 
     # update user genre scores
     genres_service.update_user_genres(
@@ -58,6 +59,8 @@ def add_feedback(
 @router.delete("/{user_id}", status_code=204)
 def remove_feedback(game_id: int, user_id: int, db: Session = Depends(get_db)):
     feedback = feedback_service.get_user_game_feedback(db, user_id, game_id)
+
+    feedback.game.review_count -= 1
 
     genre_score_update = -1 if feedback.type == FeedbackType.LIKE else 1
 
