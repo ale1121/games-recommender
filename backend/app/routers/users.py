@@ -8,7 +8,7 @@ from app.service import (
     users as users_service,
     genres as genres_service
 )
-from app.dto.user_dto import UserCreate, UserUpdate, UserResponse
+from app.dto.user_dto import UserCreate, UserUpdate, UserResponse, UserGenres
 
 router = APIRouter(prefix="/users")
 
@@ -17,6 +17,17 @@ router = APIRouter(prefix="/users")
 @router.get("/{user_id}", response_model=UserResponse)
 def get_user(user_id: int, db: Session = Depends(get_db)):
     return users_service.get_user(db, user_id)
+
+
+@router.get("/{user_id}/genres", response_model=UserGenres)
+def get_user_genres(user_id: int, db: Session = Depends(get_db)):
+    # ensure user exists
+    users_service.get_user(db, user_id)
+
+    return UserGenres(
+        user_id=user_id,
+        genres=genres_service.get_user_genres(db, user_id)
+    )
 
 
 # create new user
@@ -36,6 +47,7 @@ def add_user(data: UserCreate, db: Session = Depends(get_db)):
 
     genres_service.add_user_genres(db, user.id, data.top_genres)
 
+    db.commit()
     db.refresh(user)
 
     return user

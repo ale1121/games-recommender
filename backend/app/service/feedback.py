@@ -51,7 +51,7 @@ def get_game_feedback(db: Session, game_id: int) -> GameFeedbackResponse:
 def add_or_replace_feedback(
     db: Session, user_id: int, game_id: int, feedback_type: FeedbackType
 ) -> tuple[Feedback, FeedbackResult]:
-    # raise 404 if game or user not found
+    # raise 404 if user not found
     games_service.get_game(db, game_id)
     users_service.get_user(db, user_id)
 

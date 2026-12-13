@@ -1,3 +1,4 @@
+import logging
 from fastapi import FastAPI
 from contextlib import asynccontextmanager
 
@@ -5,6 +6,10 @@ from app.recommender_engine.client import GorseClient
 from app.db.db import init_db, engine as db_engine
 from app.routers import users, games, feedback
 
+logging.basicConfig(
+    level=logging.DEBUG,
+    format="%(asctime)s [%(levelname)s] %(name)s: %(message)s"
+)
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):

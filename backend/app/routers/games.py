@@ -22,7 +22,7 @@ def get_game(game_id: int, db: Session = Depends(get_db)):
 # create new game
 @router.post("/", response_model=GameResponse, status_code=201)
 def add_game(data: GameCreate, db: Session = Depends(get_db)):
-    data.tags = [t.strip().capitalize() for t in data.tags]
+    data.tags = [t.strip() for t in data.tags]
     game = DBGame(**data.model_dump())
     game.genres = genres_service.genres_from_tags(game.tags)
 

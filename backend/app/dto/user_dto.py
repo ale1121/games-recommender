@@ -19,3 +19,8 @@ class UserCreate(BaseModel):
 
 class UserUpdate(BaseModel):
     platforms: list[Platform]
+
+
+class UserGenres(BaseModel):
+    user_id: int
+    genres: dict[str, int]
