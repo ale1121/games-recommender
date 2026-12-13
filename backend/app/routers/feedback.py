@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, Response, status
+from fastapi import APIRouter, Depends, Response, status, Request
 from sqlalchemy.orm import Session
 
 from app.db.db import get_db
@@ -27,8 +27,9 @@ def get_game_feedback(game_id: int, db: Session = Depends(get_db)):
 
 # add feedback
 @router.put("/", response_model=FeedbackResponse)
-def add_feedback(
-    game_id: int, data: FeedbackRequest, response: Response, db: Session = Depends(get_db)
+async def add_feedback(
+    request: Request, game_id: int, data: FeedbackRequest,
+    response: Response, db: Session = Depends(get_db)
 ):
     feedback, result = feedback_service.add_or_replace_feedback(
         db, data.user_id, game_id, data.type
@@ -40,6 +41,10 @@ def add_feedback(
         # feedback updated
         response.status_code = status.HTTP_200_OK
         genre_score_update *= 2
+        await request.app.state.gorse.delete_feedback(
+            data.user_id, game_id,
+            'like' if data.type == FeedbackType.DISLIKE else 'dislike'
+        )
     else:
         # feedback created
         response.status_code = status.HTTP_201_CREATED
@@ -51,13 +56,17 @@ def add_feedback(
     )
 
     db.commit()
+
+    await request.app.state.gorse.add_feedback(feedback)
     
     return feedback
 
 
 # remove feedback
 @router.delete("/{user_id}", status_code=204)
-def remove_feedback(game_id: int, user_id: int, db: Session = Depends(get_db)):
+async def remove_feedback(
+    request: Request, game_id: int, user_id: int, db: Session = Depends(get_db)
+):
     feedback = feedback_service.get_user_game_feedback(db, user_id, game_id)
 
     feedback.game.review_count -= 1
@@ -71,5 +80,9 @@ def remove_feedback(game_id: int, user_id: int, db: Session = Depends(get_db)):
 
     db.delete(feedback)
     db.commit()
+
+    await request.app.state.gorse.delete_feedback(
+        feedback.user_id, feedback.game_id, feedback.type.value
+    )
 
     return Response(status_code=204)

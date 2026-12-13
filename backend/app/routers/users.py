@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, Response
+from fastapi import APIRouter, Depends, HTTPException, Response, Request
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
 
@@ -32,7 +32,9 @@ def get_user_genres(user_id: int, db: Session = Depends(get_db)):
 
 # create new user
 @router.post("/", response_model=UserResponse, status_code=201)
-def add_user(data: UserCreate, db: Session = Depends(get_db)):
+async def add_user(
+    request: Request, data: UserCreate, db: Session = Depends(get_db)
+):
     user = DBUser(
         username=data.username,
         platforms=data.platforms
@@ -49,6 +51,9 @@ def add_user(data: UserCreate, db: Session = Depends(get_db)):
 
     db.commit()
     db.refresh(user)
+
+    # add to gorse
+    await request.app.state.gorse.add_user(user)
 
     return user
 
@@ -68,10 +73,15 @@ def update_user(user_id: int, data: UserUpdate, db: Session = Depends(get_db)):
 
 # delete user
 @router.delete("/{user_id}", status_code=204)
-def delete_user(user_id: int, db: Session = Depends(get_db)):
+async def delete_user(
+    request: Request, user_id: int, db: Session = Depends(get_db)
+):
     user = users_service.get_user(db, user_id)
 
     db.delete(user)
     db.commit()
+
+    # delete from gorse
+    await request.app.state.gorse.delete_user(user_id)
 
     return Response(status_code=204)

@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, Response
+from fastapi import APIRouter, Depends, Response, Request
 from sqlalchemy.orm import Session
 
 from app.db.db import get_db
@@ -21,7 +21,9 @@ def get_game(game_id: int, db: Session = Depends(get_db)):
 
 # create new game
 @router.post("/", response_model=GameResponse, status_code=201)
-def add_game(data: GameCreate, db: Session = Depends(get_db)):
+async def add_game(
+    request: Request, data: GameCreate, db: Session = Depends(get_db)
+) -> GameResponse:
     data.tags = [t.strip() for t in data.tags]
     game = DBGame(**data.model_dump())
     game.genres = genres_service.genres_from_tags(game.tags)
@@ -30,15 +32,22 @@ def add_game(data: GameCreate, db: Session = Depends(get_db)):
     db.commit()
     db.refresh(game)
 
+    # add in gorse
+    await request.app.state.gorse.add_item(game)
+
     return game
 
 
 # delete game
 @router.delete("/{game_id}", status_code=204)
-def delete_game(game_id: int, db: Session = Depends(get_db)):
+async def delete_game(
+    request: Request, game_id: int, db: Session = Depends(get_db)
+):
     game = games_service.get_game(db, game_id)
-
     db.delete(game)
     db.commit()
+
+    # delete from gorse
+    await request.app.state.gorse.delete_item(game_id)
 
     return Response(status_code=204)
