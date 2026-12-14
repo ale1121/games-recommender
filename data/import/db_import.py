@@ -31,7 +31,7 @@ def load_games():
 
     print(f"Computed review counts")
 
-    # rename columns to mtch db schema
+    # rename columns to match db schema
     games = games.rename(columns={
         "app_id": "id",
         "date_release": "release_date"
