@@ -1,9 +1,10 @@
+import logging
 import httpx
 
 from app.config import settings
+from app.recommender_engine.models import GorseScoredItem
 from app.db.models import Game, User, Feedback
 
-import logging
 
 logger = logging.getLogger(__name__)
 
@@ -12,7 +13,7 @@ POPULAR_ENDPOINT = "/api/non-personalized/popular"
 RECOMMENDATION_ENDPOINT = "/api/recommend"
 
 ITEMS_ENDPOINT = "/api/item"
-USERS_ENPOINT = "/api/user"
+USERS_ENDPOINT = "/api/user"
 FEEDBACK_ENDPOINT = "/api/feedback"
 
 
@@ -30,28 +31,26 @@ class GorseClient:
 
     async def get_popular(
         self,
-        user_id: int | None = None,
-        genres: list[str] | None = None,
-        platforms: list[str] | None = None,
+        genres: list[str] = [],
+        platforms: list[str] = [],
         limit: int = 20,
         offset: int = 0
-    ) -> list[int]:
-        params = self._build_params(genres, platforms, limit, offset, user_id)        
+    ) -> list[GorseScoredItem]:
+        params = self._build_params(genres, platforms, limit, offset)        
         response = await self.client.get(POPULAR_ENDPOINT, params=params)
         response.raise_for_status()
 
-        return [int(item["Id"]) for item in response.json()]
+        return [GorseScoredItem.model_validate(item) for item in response.json()]
 
 
     async def get_recommendations(
         self,
         user_id: int,
-        genres: list[str] | None = None,
-        platforms: list[str] | None = None,
+        platforms: list[str] = [],
         limit: int = 20,
         offset: int = 0,
     ) -> list[int]:
-        params = self._build_params(genres, platforms, limit, offset)        
+        params = self._build_params(platforms=platforms, limit=limit, offset=offset)        
         response = await self.client.get(
             f"{RECOMMENDATION_ENDPOINT}/{user_id}", params=params
         )
@@ -89,7 +88,7 @@ class GorseClient:
             "Comment": user.username
         }
 
-        response = await self.client.post(USERS_ENPOINT, json=payload)
+        response = await self.client.post(USERS_ENDPOINT, json=payload)
         response.raise_for_status()
 
         logger.info(response.json())
@@ -97,7 +96,7 @@ class GorseClient:
 
     async def delete_user(self, user_id: int):
         response = await self.client.delete(
-            f"{USERS_ENPOINT}/{self._user_id_to_gorse(user_id)}"
+            f"{USERS_ENDPOINT}/{self._user_id_to_gorse(user_id)}"
         )
         response.raise_for_status()
 
@@ -136,19 +135,18 @@ class GorseClient:
 
     def _build_categories(
         self,
-        genres: list[str] | None = None,
-        platforms: list[str] | None = None
+        genres: list[str] = [],
+        platforms: list[str] = []
     ) -> list[str]:
         return [f"genre:{g}" for g in genres] + [f"platform:{p}" for p in platforms]
 
 
     def _build_params(
         self,
-        genres: list[str] | None = None,
-        platforms: list[str] | None = None,
+        genres: list[str] = [],
+        platforms: list[str] = [],
         limit: int = 20,
-        offset: int = 0,
-        user_id: int | None = None
+        offset: int = 0
     ) -> dict:
         params = {
             "n": limit,
@@ -159,8 +157,5 @@ class GorseClient:
 
         if categories:
             params["category"] = categories
-
-        if user_id:
-            params["user_id"] = self._user_id_to_gorse(user_id)
 
         return params

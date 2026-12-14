@@ -19,12 +19,15 @@ def add_user_genres(db: Session, user_id: int, genres: list[Genre]):
         _add_user_genre(db, user_id, genre, settings.onboarding_genre_score)
 
 
-def get_user_genres(db: Session, user_id: int) -> dict[str, int]:
+def get_user_genres(
+    db: Session, user_id: int, limit: int | None = None
+) -> dict[str, int]:
     return dict(
         db.execute(
             select(UserGenreScore.genre, UserGenreScore.score)
             .where(UserGenreScore.user_id == user_id)
             .order_by(UserGenreScore.score.desc())
+            .limit(limit)
         ).all()
     )
 

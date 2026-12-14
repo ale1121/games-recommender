@@ -53,11 +53,17 @@ services:
       - "8000:8000"
     environment:
       GORSE_URL: http://gorse:8088
+  
       APP_DB_USER: $APP_DB_USER
       APP_DB_PASS: $APP_DB_PASS
       APP_DB_NAME: $APP_DB_NAME
       APP_DB_HOST: app-db
       APP_DB_PORT: 5432
+
+      TOP_GENRES_COUNT: $TOP_GENRES_COUNT
+      ONBOARDING_GENRE_SCORE: $ONBOARDING_GENRE_SCORE
+      INTERACTION_THRESHOLD: $INTERACTION_THRESHOLD
+      NICHE_PCT: $NICHE_PCT
     volumes:
       - ./backend/app:/app/app
     command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload

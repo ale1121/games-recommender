@@ -76,6 +76,13 @@ def add_or_replace_feedback(
     return feedback, result
 
 
+def count_user_interactions(db: Session, user_id: int) -> int:
+    return db.scalar(
+        select(func.count()).select_from(Feedback)
+        .where(Feedback.user_id == user_id)
+    )
+
+
 def _add_feedback(
     db: Session, user_id: int, game_id: int, feedback_type: FeedbackType
 ) -> Feedback:
