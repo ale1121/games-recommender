@@ -1,6 +1,6 @@
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.config import Genre, Platform
+from app.config import Genre, Platform, settings
 
 
 class UserResponse(BaseModel):
@@ -13,7 +13,7 @@ class UserResponse(BaseModel):
 
 class UserCreate(BaseModel):
     username: str = Field(min_length=1, max_length=50)
-    top_genres: list[Genre]
+    top_genres: list[Genre] = Field(max_length=settings.top_genres_count)
     platforms: list[Platform]
 
 
@@ -23,4 +23,4 @@ class UserUpdate(BaseModel):
 
 class UserGenres(BaseModel):
     user_id: int
-    genres: dict[str, int]
+    genres: dict[Genre, int]

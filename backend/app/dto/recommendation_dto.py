@@ -18,8 +18,8 @@ class GameRecommendation(BaseModel):
 
 
 class RecommendationsResponse(BaseModel):
-    user_genres: dict[str, int]
-    user_platforms: list[str]
+    user_genres: dict[Genre, int]
+    user_platforms: list[Platform]
     user_interactions: int
     interaction_threshold: int
     recommender_strategy: str
