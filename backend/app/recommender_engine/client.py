@@ -39,11 +39,28 @@ class GorseClient:
         limit: int = 20,
         offset: int = 0
     ) -> list[GorseScoredItem]:
-        params = self._build_params(genres, platforms, limit, offset)        
+        if not genres:
+            return await self._get_popular(platforms=platforms, limit=limit)
+
+        results = []
+
+        for genre in genres:
+            results += await self._get_popular(genres=[genre], platforms=platforms, limit=limit)
+
+        unique_ids = {r.id: r for r in results}
+
+        return sorted(unique_ids.values(), key=lambda r: r.score, reverse=True)[:limit]
+
+
+    async def _get_popular(
+        self,
+        genres: list[str] = [],
+        platforms: list[str] = [],
+        limit: int = 20
+    ) -> list[GorseScoredItem]:
+        params = self._build_params(genres, platforms, limit)
         response = await self.client.get(POPULAR_ENDPOINT, params=params)
         response.raise_for_status()
-
-        logger.info(f"GOT {len(response.json())} GAMES")
 
         return [GorseScoredItem.model_validate(item) for item in response.json()]
 
