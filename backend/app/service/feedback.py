@@ -4,8 +4,9 @@ from sqlalchemy import select, func
 from sqlalchemy.orm import Session
 from fastapi import HTTPException
 
-from app.db.models import Feedback, FeedbackType
+from app.db.models import Feedback, FeedbackType, Game
 from app.dto.feedback_dto import GameFeedbackResponse
+from app.dto.game_dto import GameWithFeedback
 from app.service import (
     games as games_service,
     users as users_service
@@ -81,6 +82,24 @@ def count_user_interactions(db: Session, user_id: int) -> int:
         select(func.count()).select_from(Feedback)
         .where(Feedback.user_id == user_id)
     )
+
+
+def get_user_interacted_games(db: Session, user_id: int) -> list[GameWithFeedback]:
+    results = db.execute(
+        select(Game, Feedback)
+        .join(Feedback, Game.id == Feedback.game_id)
+        .where(Feedback.user_id == user_id)
+    ).all()
+
+    return [
+        GameWithFeedback(
+            id=game.id, title=game.title, description=game.description,
+            platforms=game.platforms, tags=game.tags, genres=game.genres,
+            release_date=game.release_date, review_count=game.review_count,
+            user_feedback=feedback.type
+        )
+        for game, feedback in results
+    ]
 
 
 def _add_feedback(

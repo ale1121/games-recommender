@@ -4,7 +4,9 @@ from contextlib import asynccontextmanager
 
 from app.recommender_engine.client import GorseClient
 from app.db.db import init_db, engine as db_engine
-from app.routers import users, games, feedback, recommendations
+from app.routers import (
+    users, games, feedback, recommendations, search
+)
 
 logging.basicConfig(
     level=logging.DEBUG,
@@ -31,3 +33,4 @@ app.include_router(users.router)
 app.include_router(games.router)
 app.include_router(feedback.router)
 app.include_router(recommendations.router)
+app.include_router(search.router)

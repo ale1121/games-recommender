@@ -5,10 +5,11 @@ from app.db.db import get_db
 from app.db.models import Game as DBGame
 from app.service import (
     games as games_service,
-    genres as genres_service
+    genres as genres_service,
+    feedback as feedback_service
 )
 
-from app.dto.game_dto import GameCreate, GameResponse
+from app.dto.game_dto import GameCreate, GameResponse, GameWithFeedback
 
 router = APIRouter(prefix="/games")
 
@@ -17,6 +18,12 @@ router = APIRouter(prefix="/games")
 @router.get("/{game_id}", response_model=GameResponse)
 def get_game(game_id: int, db: Session = Depends(get_db)):
     return games_service.get_game(db, game_id)
+
+
+# get interacted games
+@router.get("/", response_model=list[GameWithFeedback])
+def get_interacted_games(user_id: int, db: Session = Depends(get_db)):
+    return feedback_service.get_user_interacted_games(db, user_id)
 
 
 # create new game

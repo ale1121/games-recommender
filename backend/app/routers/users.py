@@ -1,4 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException, Response, Request
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
 
@@ -13,12 +14,19 @@ from app.dto.user_dto import UserCreate, UserUpdate, UserResponse, UserGenres
 router = APIRouter(prefix="/users")
 
 
+# get all users
+@router.get("/", response_model=list[UserResponse])
+def get_users(db: Session = Depends(get_db)):
+    return db.scalars(select(DBUser)).all()
+
+
 # get user by id
 @router.get("/{user_id}", response_model=UserResponse)
 def get_user(user_id: int, db: Session = Depends(get_db)):
     return users_service.get_user(db, user_id)
 
 
+# get user genres and scores
 @router.get("/{user_id}/genres", response_model=UserGenres)
 def get_user_genres(user_id: int, db: Session = Depends(get_db)):
     # ensure user exists
