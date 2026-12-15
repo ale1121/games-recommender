@@ -25,7 +25,7 @@ class Settings(BaseSettings):
 settings = Settings()
 
 
-Platform = Literal["windows", "mac", "linux", "steam_deck"]
+Platform = Literal["windows", "mac", "linux"]
 
 Genre = Literal[
     "Action",

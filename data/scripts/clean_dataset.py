@@ -13,7 +13,7 @@ DB_PATH = DATA_DIR / "dataset-clean.duckdb"
 def load_dataset(db):
     load_csv(
         db, 'games', str(INPUT_DIR / 'games.csv'),
-        columns=['app_id', 'title', 'date_release', 'win', 'mac', 'linux', 'steam_deck']
+        columns=['app_id', 'title', 'date_release', 'win', 'mac', 'linux']
     )
     load_csv(
         db, 'reviews', str(INPUT_DIR / 'recommendations.csv'),
@@ -33,8 +33,7 @@ def merge_games(db):
             list_filter([
                 case when g.win then 'windows' end,
                 case when g.mac then 'mac' end,
-                case when g.linux then 'linux' end,
-                case when g.steam_deck then 'steam_deck' end
+                case when g.linux then 'linux' end
             ], lambda x: x is not null) as platforms
         from games g join metadata m on g.app_id = m.app_id
     """)

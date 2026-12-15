@@ -1,17 +1,19 @@
+import logging
 import random
 from sqlalchemy import select
 from sqlalchemy.orm import Session
-from fastapi import HTTPException
 
 from app.config import settings, Genre, Platform
 from app.recommender_engine.client import GorseClient
 from app.dto.recommendation_dto import GameRecommendation, RecommendationsResponse
 from app.db.models import Game, User, Feedback
 from app.service import (
-    users as user_service,
     genres as genre_service,
     feedback as feedback_service
 )
+
+
+logger = logging.getLogger(__name__)
 
 
 # get recommendations for user
@@ -48,8 +50,13 @@ async def get_recommendations(
 
     personalized_count = n - len(niche)
 
+    logger.info(f"N: {n}")
+    logger.info(f"PERSONALIZED: {[p.id for p in personalized]}")
+    logger.info(f"PERSONALIZED KEEP: {[p.id for p in personalized[:personalized_count]]}")
+    logger.info(f"NICHE: {[n.id for n in niche]}")
+
     # combine and shuffle results
-    recommendations = personalized[personalized_count:] + niche
+    recommendations = personalized[:personalized_count] + niche
     random.shuffle(recommendations)
 
     return RecommendationsResponse(
@@ -108,11 +115,17 @@ def get_niche(
         select(Feedback.game_id).where(Feedback.user_id == user_id)
     )
 
+    stmt = select(Game)
+
+    if platforms:
+        stmt = stmt.where(Game.platforms.overlap(platforms))    # filter by platforms
+
+    if genres:
+        stmt = stmt.where(Game.genres.overlap(genres))          # filter by genres
+
     games = db.scalars(
-        select(Game)
+        stmt
         .where(
-            Game.platforms.overlap(platforms),  # filter by platforms
-            Game.genres.overlap(genres),        # filter by genres
             Game.id.not_in(exclude_ids),        # exclude gorse recommendations
             Game.id.not_in(interacted_games)    # exclude games already interacted with
         )

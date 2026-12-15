@@ -1,3 +1,4 @@
+from itertools import combinations
 from pathlib import Path
 import pyarrow.parquet as pq
 import requests
@@ -12,9 +13,25 @@ GORSE_URL = "http://localhost:8088"
 BATCH_SIZE = 1000
 
 
+PLATFORMS = ['windows', 'mac', 'linux']
+
+PLATFORM_COMBOS = [
+    c
+    for n in range(1, len(PLATFORMS))
+    for c in combinations(PLATFORMS, n)
+]
+
+def get_platform_categories(platforms):
+    return [
+        'platform:' + '+'.join(c)
+        for c in PLATFORM_COMBOS
+        if set(c).intersection(platforms)
+    ]
+
+
 def parse_game(row):
     genres = [f"genre:{genre}" for genre in row["genres"]]
-    platforms = [f"platform:{platform}" for platform in row["platforms"]]
+    platforms = get_platform_categories(row["platforms"])
 
     return {
         "ItemId": str(row["app_id"]),

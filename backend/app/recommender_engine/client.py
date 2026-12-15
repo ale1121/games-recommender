@@ -1,12 +1,15 @@
 import logging
 import httpx
+from typing import get_args
 
-from app.config import settings
+from app.config import settings, Platform
 from app.recommender_engine.models import GorseScoredItem
 from app.db.models import Game, User, Feedback
 
 
 logger = logging.getLogger(__name__)
+
+PLATFORMS = frozenset(get_args(Platform))
 
 
 POPULAR_ENDPOINT = "/api/non-personalized/popular"
@@ -39,6 +42,8 @@ class GorseClient:
         params = self._build_params(genres, platforms, limit, offset)        
         response = await self.client.get(POPULAR_ENDPOINT, params=params)
         response.raise_for_status()
+
+        logger.info(f"GOT {len(response.json())} GAMES")
 
         return [GorseScoredItem.model_validate(item) for item in response.json()]
 
@@ -138,7 +143,12 @@ class GorseClient:
         genres: list[str] = [],
         platforms: list[str] = []
     ) -> list[str]:
-        return [f"genre:{g}" for g in genres] + [f"platform:{p}" for p in platforms]
+        categories = [f"genre:{g}" for g in genres]
+
+        if len(set(platforms)) < len(PLATFORMS):
+            categories += ["platform:" + "+".join(set(platforms))]
+
+        return categories
 
 
     def _build_params(

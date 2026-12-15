@@ -26,6 +26,7 @@ def get_user_genres(
         db.execute(
             select(UserGenreScore.genre, UserGenreScore.score)
             .where(UserGenreScore.user_id == user_id)
+            .where(UserGenreScore.score > 0)
             .order_by(UserGenreScore.score.desc())
             .limit(limit)
         ).all()
