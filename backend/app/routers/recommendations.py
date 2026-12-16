@@ -1,4 +1,3 @@
-import logging
 from fastapi import APIRouter, Depends, Request, Query
 from sqlalchemy.orm import Session
 
@@ -9,8 +8,6 @@ from app.service import (
 )
 
 from app.dto.recommendation_dto import RecommendationsResponse
-
-logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/recommend")
 

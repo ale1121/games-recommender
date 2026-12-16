@@ -1,6 +1,6 @@
 import logging
 import random
-from sqlalchemy import select
+from sqlalchemy import select, func, Subquery
 from sqlalchemy.orm import Session
 
 from app.config import settings, Genre, Platform
@@ -23,7 +23,7 @@ async def get_recommendations(
 ) -> RecommendationsResponse:
     user = db.get(User, user_id)
 
-    niche_count = settings.niche_pct * n
+    niche_count = int(settings.niche_pct * n)
 
     # get user's top genres
     top_genres_scores = genre_service.get_user_genres(
@@ -50,10 +50,9 @@ async def get_recommendations(
 
     personalized_count = n - len(niche)
 
-    logger.info(f"N: {n}")
-    logger.info(f"PERSONALIZED: {[p.id for p in personalized]}")
-    logger.info(f"PERSONALIZED KEEP: {[p.id for p in personalized[:personalized_count]]}")
-    logger.info(f"NICHE: {[n.id for n in niche]}")
+    logger.info(f"n: {n}")
+    logger.info(f"personalized: {[p.id for p in personalized]}")
+    logger.info(f"niche: {[n.id for n in niche]}")
 
     # combine and shuffle results
     recommendations = personalized[:personalized_count] + niche
@@ -111,27 +110,44 @@ def get_niche(
     exclude_ids: list[int] = []
 ) -> list[GameRecommendation]:
 
+    if n <= 0:
+        return []
+
+
     interacted_games = (
         select(Feedback.game_id).where(Feedback.user_id == user_id)
     )
 
-    stmt = select(Game)
+    conditions = [
+        Game.id.not_in(exclude_ids),        # exclude gorse recommendations
+        Game.id.not_in(interacted_games)    # exclude games already interacted with
+    ]
 
     if platforms:
-        stmt = stmt.where(Game.platforms.overlap(platforms))    # filter by platforms
+        conditions.append(Game.platforms.overlap(platforms))    # filter by platforms
 
     if genres:
-        stmt = stmt.where(Game.genres.overlap(genres))          # filter by genres
+        conditions.append(Game.genres.overlap(genres))          # filter by genres
 
-    games = db.scalars(
-        stmt
-        .where(
-            Game.id.not_in(exclude_ids),        # exclude gorse recommendations
-            Game.id.not_in(interacted_games)    # exclude games already interacted with
-        )
-        .order_by(Game.review_count.asc())      # choose least popular
-        .limit(n)
-    )
+    games = []
+
+    for i in range(n):
+        min_reviews = i * settings.niche_threshold // n
+        max_reviews = (i + 1) * settings.niche_threshold // n
+
+        game = db.scalars(
+            select(Game)
+            .where(
+                *conditions,
+                Game.review_count >= min_reviews,
+                Game.review_count < max_reviews
+            )
+            .order_by(func.random())
+            .limit(1)
+        ).first()
+
+        if game:
+            games.append(game)
 
     return [
         _build_game_rec(game, source='niche')

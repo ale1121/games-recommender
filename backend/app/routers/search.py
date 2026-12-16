@@ -7,8 +7,7 @@ from app.db.models import Game
 from app.dto.game_dto import GameResponse
 from app.config import Platform, Genre
 
-import logging
-logger = logging.getLogger(__name__)
+
 router = APIRouter(prefix="/search")
 
 

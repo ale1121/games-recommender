@@ -28,7 +28,7 @@ class Game(Base):
     id: Mapped[int] = mapped_column(
         BigInteger, Identity(start=5_000_000), primary_key=True
     )
-    title: Mapped[str] = mapped_column(String(100), nullable=False)
+    title: Mapped[str] = mapped_column(String, nullable=False)
     description: Mapped[str | None] = mapped_column(Text, nullable=True)
     platforms: Mapped[list[str]] = mapped_column(ARRAY(String), default=list)
     tags: Mapped[list[str]] = mapped_column(ARRAY(String), default=list)

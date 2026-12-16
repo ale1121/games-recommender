@@ -162,7 +162,7 @@ class GorseClient:
     ) -> list[str]:
         categories = [f"genre:{g}" for g in genres]
 
-        if len(set(platforms)) < len(PLATFORMS):
+        if platforms and len(set(platforms)) < len(PLATFORMS):
             categories += ["platform:" + "+".join(set(platforms))]
 
         return categories
