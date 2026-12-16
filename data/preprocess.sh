@@ -1,13 +1,13 @@
 cd "$(dirname "$0")"
 
 printf "\n--- Clean dataset ---\n"
-python3 scripts/clean_dataset.py
+python3 preprocess/clean_dataset.py
 
 printf "\n--- Process tags ---\n"
-python3 scripts/process_tags.py
+python3 preprocess/process_tags.py
 
 printf "\n--- Sample dataset ---\n"
-python3 scripts/sample_dataset.py
+python3 preprocess/sample_dataset.py
 
 printf "\n--- Clean up ---\n"
 rm -rf cleaned

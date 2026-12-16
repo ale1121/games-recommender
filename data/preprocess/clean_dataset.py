@@ -20,7 +20,7 @@ def load_dataset(db):
         columns=['app_id', 'user_id', 'review_id', 'is_recommended', 'date']
     )
     load_csv(db, 'users', str(INPUT_DIR / 'users.csv'), columns=['user_id'])
-    load_json(db, 'metadata', str(INPUT_DIR / 'games_metadata.json'))
+    load_json(db, 'metadata', str(INPUT_DIR / 'games_metadata_plus.json'))
 
 
 def merge_games(db):
@@ -60,6 +60,7 @@ def remove_empty_fields(db):
     # cascade delete reviews + users
     remove_reviews_with_missing_game(db)
     remove_users_with_no_reviews(db)
+    pass
 
 
 def remove_reviews_with_missing_game(db):

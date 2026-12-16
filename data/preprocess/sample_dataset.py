@@ -12,6 +12,7 @@ DB_PATH = DATA_DIR / "dataset-sample.duckdb"
 TARGET_USERS = 50_000
 TARGET_GAMES = 10_000
 MIN_USER_REVIEWS = 5
+MIN_GAME_REVIEWS = 10
 SEED = 42
 
 USER_GROUP_WEIGHTS = {
@@ -24,6 +25,17 @@ USER_GROUP_WEIGHTS = {
     "100-499": 30,
     "500-999": 20,
     "1000+": 0
+}
+
+GAME_GROUP_WEIGHTS = {
+    '0': 0,
+    '1-90': 1,
+    '100-499': 2,
+    '500-999': 2,
+    '1000-4999': 2,
+    '5000-9099': 3,
+    '10000-99999': 3,
+    '100000+': 10
 }
 
 
@@ -87,12 +99,13 @@ def compute_game_popularity_groups(db, games_table):
         update {games_table}
         set popularity_group = case
             when reviews_count = 0 then '0'
-            when reviews_count < 10 then '1-9'
-            when reviews_count < 50 then '10-49'
-            when reviews_count < 100 then '50-99'
+            when reviews_count < 100 then '1-99'
             when reviews_count < 500 then '100-499'
             when reviews_count < 1000 then '500-999'
-            else '1000+'
+            when reviews_count < 5000 then '1000-4999'
+            when reviews_count < 10000 then '5000-9999'
+            when reviews_count < 100000 then '10000-99999'
+            else '100000+'
         end
     """)
 
@@ -102,6 +115,7 @@ def get_game_popularity_groups(db, games_table):
     return db.sql(f"""
         select popularity_group, count(*) as game_count
         from {games_table}
+        where reviews_count > {MIN_GAME_REVIEWS}
         group by popularity_group
         order by min(reviews_count)
     """)
@@ -154,9 +168,13 @@ def sample_games(db):
     compute_game_popularity(db, 'games', 'reviews')
     compute_game_popularity_groups(db, 'games')
 
+    get_game_popularity_groups(db, 'games').show()
+
     # compute how many games to keep from each group
     group_counts = dict(get_game_popularity_groups(db, 'games').fetchall())
-    target_counts = compute_sample_group_counts(group_counts, TARGET_GAMES)
+    target_counts = compute_sample_group_counts(
+        group_counts, TARGET_GAMES, weights=GAME_GROUP_WEIGHTS
+    )
 
     # create the games sample with a subset of games from each popularity group
     duplicate_schema(db, 'games', 'games_sample')
@@ -173,12 +191,13 @@ def sample_games(db):
     print(f'games_sample: {table_count(db, 'games_sample')}')
 
     # create the reviews sample with the reviews for the selected games
-    duplicate_schema(db, 'reviews', 'reviews_sample')
     db.sql("""
         create or replace table reviews_sample as
         select r.* from reviews r
         semi join games_sample g using (app_id)
     """)
+
+    get_game_popularity_groups(db, 'games_sample').show()
 
 
 def sample_users(db):
@@ -195,9 +214,13 @@ def sample_users(db):
     # group users by number of reviews
     compute_user_activity_groups(db, 'users')
 
+    get_user_activity_groups(db, 'users').show()
+
     # compute how many users to keep from each group
     group_counts = dict(get_user_activity_groups(db, 'users').fetchall())
-    target_counts = compute_sample_group_counts(group_counts, TARGET_USERS, weights=USER_GROUP_WEIGHTS)
+    target_counts = compute_sample_group_counts(
+        group_counts, TARGET_USERS, weights=USER_GROUP_WEIGHTS
+    )
 
     # create the users sample with a subset of users from each activity group
     duplicate_schema(db, 'users', 'users_sample')
@@ -212,6 +235,8 @@ def sample_users(db):
 
     print('\nSelected users sample')
     print(f'users_sample: {table_count(db, 'users_sample')}')
+
+    get_user_activity_groups(db, 'users_sample').show()
 
     # keep only reviews from the selected users
     db.sql(f"""
