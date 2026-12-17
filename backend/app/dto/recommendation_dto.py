@@ -20,8 +20,8 @@ class GameRecommendation(BaseModel):
 class RecommendationsResponse(BaseModel):
     user_genres: dict[Genre, int]
     user_platforms: list[Platform]
-    user_interactions: int
-    interaction_threshold: int
+    positive_user_interactions: int
+    positive_interaction_threshold: int
     recommender_strategy: str
     niche_pct: float
     recommendations: list[GameRecommendation]

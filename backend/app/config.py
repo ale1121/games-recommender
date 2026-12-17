@@ -19,7 +19,7 @@ class Settings(BaseSettings):
 
     top_genres_count: int = 3
     onboarding_genre_score : int = 5
-    interaction_threshold: int = 5
+    positive_interaction_threshold: int = 5
     niche_pct: float = 0.3
     niche_threshold: int = 1000
 

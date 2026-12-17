@@ -31,11 +31,11 @@ async def get_recommendations(
     )
     top_genres = list(top_genres_scores.keys())
 
-    # count user interactions
-    user_interactions = feedback_service.count_user_interactions(db, user_id)
+    # count positive user interactions
+    positive_user_interactions = feedback_service.count_positive_user_interactions(db, user_id)
 
     # choose recommender strategy
-    if user_interactions < settings.interaction_threshold:
+    if positive_user_interactions < settings.positive_interaction_threshold:
         strategy = 'popular (cold-start)'
         personalized = await get_popular(db, client, n, top_genres, user.platforms)
     else:
@@ -61,8 +61,8 @@ async def get_recommendations(
     return RecommendationsResponse(
         user_genres=top_genres_scores,
         user_platforms=user.platforms,
-        user_interactions=user_interactions,
-        interaction_threshold=settings.interaction_threshold,
+        positive_user_interactions=positive_user_interactions,
+        positive_interaction_threshold=settings.positive_interaction_threshold,
         recommender_strategy=strategy,
         niche_pct=settings.niche_pct,
         recommendations=recommendations
