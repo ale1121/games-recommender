@@ -107,7 +107,7 @@ type = "none"
 
 [recommend.replacement]
 # Replace historical items back to recommendations. The default value is false.
-enable_replacement = false
+enable_replacement = true
 # Decay the weights of replaced items from positive feedbacks. The default value is 0.8.
 positive_replacement_decay = 0.8
 # Decay the weights of replaced items from read feedbacks. The default value is 0.6.
@@ -143,8 +143,7 @@ patience = 10
 [recommend.fallback]
 # The fallback recommenders are used when cached recommendation drained out. The default values is ["latest"].
 recommenders = [
-  "item-to-item/tag-similarity",
-  "non-personalized/popular"
+  "item-to-item/tag-similarity"
 ]
 
 
