@@ -1,6 +1,6 @@
 ENGINE=docker
 
-if [[ "$1" == "--podman" ]] then
+if [[ "$1" == "--podman" ]]; then
     ENGINE="podman"
 fi
 
