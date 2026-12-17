@@ -19,6 +19,8 @@ ITEMS_ENDPOINT = "/api/item"
 USERS_ENDPOINT = "/api/user"
 FEEDBACK_ENDPOINT = "/api/feedback"
 
+ITEM_TO_ITEM_ENDPOINT = "/api/item-to-item"
+
 
 class GorseClient:
     def __init__(self):
@@ -79,6 +81,19 @@ class GorseClient:
         response.raise_for_status()
 
         return [int(id) for id in response.json()]
+
+
+    async def get_item_to_item(
+        self,
+        game_id: int,
+        recommender: str
+    ) -> list[GorseScoredItem]:
+        response = await(
+            self.client.get(f"{ITEM_TO_ITEM_ENDPOINT}/{recommender}/{game_id}")
+        )
+        response.raise_for_status()
+
+        return [GorseScoredItem.model_validate(item) for item in response.json()]
 
 
     async def add_item(self, game: Game):

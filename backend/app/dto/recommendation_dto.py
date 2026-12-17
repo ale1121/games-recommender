@@ -25,3 +25,10 @@ class RecommendationsResponse(BaseModel):
     recommender_strategy: str
     niche_pct: float
     recommendations: list[GameRecommendation]
+
+
+class GameItemToItemResponse(BaseModel):
+    id: int
+    title: str
+    score: float
+    common_tags: list[str] = []

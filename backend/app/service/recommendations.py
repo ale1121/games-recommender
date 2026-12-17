@@ -1,11 +1,13 @@
 import logging
 import random
-from sqlalchemy import select, func, Subquery
+from sqlalchemy import select, func
 from sqlalchemy.orm import Session
 
 from app.config import settings, Genre, Platform
 from app.recommender_engine.client import GorseClient
-from app.dto.recommendation_dto import GameRecommendation, RecommendationsResponse
+from app.dto.recommendation_dto import (
+    GameRecommendation, RecommendationsResponse, GameItemToItemResponse
+)
 from app.db.models import Game, User, Feedback
 from app.service import (
     genres as genre_service,
@@ -153,6 +155,27 @@ def get_niche(
         _build_game_rec(game, source='niche')
         for game in games
     ]
+
+
+async def get_item_to_item(
+    db: Session, client: GorseClient, game_id: int, recommender: str
+) -> list[GameItemToItemResponse]:
+    results = await client.get_item_to_item(game_id, recommender)
+
+    target_game = db.get(Game, game_id)
+
+    similar_games = []
+
+    for res in results:
+        game = db.get(Game, res.id)
+        similar_games.append(GameItemToItemResponse(
+            id=game.id,
+            title=game.title,
+            score=res.score,
+            common_tags=set(target_game.tags).intersection(set(game.tags))
+        ))
+
+    return similar_games
 
 
 def _build_game_rec(
