@@ -64,6 +64,7 @@ services:
       ONBOARDING_GENRE_SCORE: $ONBOARDING_GENRE_SCORE
       POSITIVE_INTERACTION_THRESHOLD: $POSITIVE_INTERACTION_THRESHOLD
       NICHE_PCT: $NICHE_PCT
+      NICHE_THRESHOLD: $NICHE_THRESHOLD
     volumes:
       - ./backend/app:/app/app
     command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload

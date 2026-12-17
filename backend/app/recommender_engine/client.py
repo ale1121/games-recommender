@@ -74,9 +74,9 @@ class GorseClient:
         limit: int = 20,
         offset: int = 0,
     ) -> list[int]:
-        params = self._build_params(platforms=platforms, limit=limit, offset=offset)        
+        params = self._build_params(platforms=platforms, limit=limit, offset=offset)
         response = await self.client.get(
-            f"{RECOMMENDATION_ENDPOINT}/{user_id}", params=params
+            f"{RECOMMENDATION_ENDPOINT}/{self._user_id_to_gorse(user_id)}", params=params
         )
         response.raise_for_status()
 

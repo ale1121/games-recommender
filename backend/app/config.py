@@ -21,7 +21,7 @@ class Settings(BaseSettings):
     onboarding_genre_score : int = 5
     positive_interaction_threshold: int = 5
     niche_pct: float = 0.3
-    niche_threshold: int = 1000
+    niche_threshold: int = 500
 
 settings = Settings()
 
